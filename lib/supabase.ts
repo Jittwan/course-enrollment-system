@@ -27,11 +27,9 @@ function adminClient(): SupabaseClient {
   return cached;
 }
 
-let bucketReady = false;
+let bucketReady: Promise<void> | null = null;
 
-/** Idempotently make sure the private bucket exists. */
-export async function ensureBucket(): Promise<void> {
-  if (bucketReady) return;
+async function createBucketIfMissing(): Promise<void> {
   const bucket = storageBucket();
   const { error } = await adminClient().storage.createBucket(bucket, {
     public: false,
@@ -40,7 +38,21 @@ export async function ensureBucket(): Promise<void> {
   if (error && !/exist/i.test(error.message)) {
     throw error;
   }
-  bucketReady = true;
+}
+
+/**
+ * Idempotently make sure the private bucket exists. The in-flight promise is
+ * cached so concurrent uploads (Promise.all) trigger a single createBucket
+ * call; a failure clears the cache so the next call retries.
+ */
+export function ensureBucket(): Promise<void> {
+  if (!bucketReady) {
+    bucketReady = createBucketIfMissing().catch((err) => {
+      bucketReady = null;
+      throw err;
+    });
+  }
+  return bucketReady;
 }
 
 export async function uploadObject(

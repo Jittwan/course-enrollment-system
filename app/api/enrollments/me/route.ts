@@ -15,6 +15,7 @@ import { enrollmentEditSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const FILE_FIELDS: { key: string; type: DocumentType }[] = [
   { key: "profilePhoto", type: DocumentType.PROFILE_PHOTO },

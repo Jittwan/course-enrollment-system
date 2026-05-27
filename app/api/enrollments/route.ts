@@ -19,6 +19,7 @@ import { enrollmentCreateSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 // (file key in the form -> document type)
 const FILE_FIELDS: { key: string; type: DocumentType }[] = [

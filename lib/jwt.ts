@@ -14,7 +14,10 @@ export interface SessionClaims {
 }
 
 function secretKey(secret?: string): Uint8Array {
-  const value = secret ?? process.env.AUTH_SECRET;
+  // Fall back to SUPABASE_JWT_SECRET (injected by the Supabase Vercel
+  // integration) so sessions work even when AUTH_SECRET is not set.
+  const value =
+    secret ?? process.env.AUTH_SECRET ?? process.env.SUPABASE_JWT_SECRET;
   if (!value) {
     throw new Error("AUTH_SECRET is not set");
   }
